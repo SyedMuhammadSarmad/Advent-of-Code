@@ -65,6 +65,9 @@ The program groovyyoyo could be rearranged for a total distance of 55.
 The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
 Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?
 '''
+from itertools import count
+
+
 with open("input.txt") as f:
   text = f.read().strip()
 
@@ -98,38 +101,33 @@ order = ['r', 'o', 'y', 'g', 'b', 'v']
 counts = {c: text.count(c) for c in order}
 
 # print(counts)
-current = 0  
 total_distance = 0
-remaining = len(text)
+current = 0
+length = len(text)
 
-while remaining > 0:
+while length>0:
     # Greedy choice: test distances from 6 (furthest possible move) down to 1 (shortest).
-    for d in range(6, 0, -1):
+    for d in range(6,0,-1):
         # Find the index (0-5) of the waypoint that is 'd' steps ahead of 'current'.
         # '% 6' wraps around the 6-color cycle (e.g., (4 + 5) % 6 = 3).
         target = (current + d) % 6
 
         # Convert that target index back into its color letter.
-        color = order[target]
+        target_color = order[target]
 
         # Check if we still have at least one unused instruction of this color.
-        if counts[color] > 0:
+        if counts[target_color] > 0:      
             # Because we check from d=6 down to d=1, the first available color
             # is guaranteed to be the furthest move. Add its distance to the total.
-            total_distance += d
-
+            total_distance = total_distance + d
             # Remove one copy of this color from our remaining inventory.
-            counts[color] -= 1
-
+            counts[target_color] = counts[target_color] - 1
             # Update the robot's current position to the new waypoint index.
-            current = target
-
+            current= target
             # Decrement the total count of leftover instructions.
-            remaining -= 1
-
+            length = length - 1
             # Exit the inner loop immediately so we start the next move from the new position.
             break
-
 # Print the final total distance for the rearranged program.
 print(total_distance)
 
